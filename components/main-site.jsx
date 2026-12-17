@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BadgeCheck, BookOpen, Check, ChevronDown, CircleHelp, Clock3, CreditCard, Headphones, LockKeyhole, Menu, MessageCircle, PackageCheck, Search, ShieldCheck, ShoppingBag, Sparkles, X, Zap } from "lucide-react";
-import { DEMO_PRODUCTS, DEMO_SETTINGS, formatMoney, readDemo, writeDemo } from "../lib/demo-store";
-import { supabase, supabaseReady } from "../lib/supabase";
+import { DEMO_PRODUCTS, DEMO_SETTINGS, formatMoney, readDemo, supabaseReady, writeDemo } from "../lib/demo-store";
+import { supabase } from "../lib/supabase";
 
 const defaultFaq = [
   ["Como faço um pedido?", "Escolha um conteúdo, informe seus dados e siga para o WhatsApp. Você receberá as orientações de pagamento por lá."],
@@ -76,7 +76,7 @@ export default function MainSite() {
           supabase.from("products").select("*").eq("active", true).order("featured", { ascending: false }).order("created_at", { ascending: false }),
         ]);
         if (!alive) return;
-        if (settingsData) setSettings({ ...DEMO_SETTINGS, ...settingsData });
+        if (settingsData) setSettings({ ...DEMO_SETTINGS, ...settingsData, whatsapp: settingsData.whatsapp || DEMO_SETTINGS.whatsapp });
         if (!productError && productData) setProducts(productData);
       } else if (process.env.NODE_ENV !== "production") {
         const data = readDemo();
@@ -165,7 +165,7 @@ export default function MainSite() {
       }
       const result = { ...order, access_token: accessToken };
       setCreatedOrder(result);
-      const phone = (settings.whatsapp || "").replace(/\D/g, "");
+      const phone = (settings.whatsapp || DEMO_SETTINGS.whatsapp).replace(/\D/g, "");
       const trackingUrl = `${window.location.origin}/pedido?token=${accessToken}`;
       const message = `Olá! Quero finalizar meu pedido na Rauls Métodos.\n\nPedido: ${result.order_code}\nConteúdo: ${checkout.name}\nValor: ${formatMoney(checkout.price)}\nNome: ${customer.name}\nMeu WhatsApp: ${customer.phone}${customer.related ? `\nPedido original: ${customer.related}` : ""}\nAcompanhamento do pedido: ${trackingUrl}\n\nAguardo as informações para pagamento via Pix.`;
       const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -183,7 +183,8 @@ export default function MainSite() {
 
   const methods = products.filter(p => p.kind !== "support" && (supabaseReady || p.active !== false));
   const supports = products.filter(p => p.kind === "support" && (supabaseReady || p.active !== false));
-  const waHref = settings.whatsapp ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}` : "#catalogo";
+  const waPhone = (settings.whatsapp || DEMO_SETTINGS.whatsapp).replace(/\D/g, "");
+  const waHref = `https://wa.me/${waPhone}`;
 
   return (
     <main>
