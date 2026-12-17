@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BadgeCheck, BookOpen, Check, ChevronDown, CircleHelp, Clock3, CreditCard, Headphones, LockKeyhole, Menu, MessageCircle, PackageCheck, Search, ShieldCheck, ShoppingBag, Sparkles, X, Zap } from "lucide-react";
-import { DEMO_PRODUCTS, DEMO_SETTINGS, formatMoney, readDemo, supabaseReady, writeDemo } from "../lib/demo-store";
-import { supabase } from "../lib/supabase";
+import { DEMO_PRODUCTS, DEMO_SETTINGS, formatMoney, readDemo, writeDemo } from "../lib/demo-store";
+import { supabase, supabaseReady } from "../lib/supabase";
 
 const defaultFaq = [
   ["Como faço um pedido?", "Escolha um conteúdo, informe seus dados e siga para o WhatsApp. Você receberá as orientações de pagamento por lá."],
